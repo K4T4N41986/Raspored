@@ -82,18 +82,29 @@
       return (Math.abs(diffWeeks) % 2 === 0) ? 'prepodne' : 'poslepodne';
     }
 
-    // Određuje koji je jedan radni dan trenutno "po redu"
+    // Određuje koji radni dan je na redu: danas dok traju časovi, a posle 17:00h (ili vikendom) naredni radni dan
     function getActiveWorkday() {
       const now = new Date();
       const day = now.getDay(); // 0 = Ned, 1 = Pon, ..., 5 = Pet, 6 = Sub
+      const hours = now.getHours();
       const dayKeys = { 1: 'pon', 2: 'uto', 3: 'sre', 4: 'cet', 5: 'pet' };
 
-      // Vikend (Subota = 6, Nedelja = 0) -> sledeći radni dan po redu je Ponedeljak
+      // Vikend (Subota = 6, Nedelja = 0) -> sledeći radni dan je Ponedeljak
       if (day === 0 || day === 6) {
-        return { key: 'pon', isToday: false };
+        return { key: 'pon', label: 'PONEDELJAK' };
       }
 
-      return { key: dayKeys[day], isToday: true };
+      // Posle 17:00h prebaci na naredni radni dan
+      if (hours >= 17) {
+        if (day === 5) {
+          // Petak uveče -> Ponedeljak
+          return { key: 'pon', label: 'PONEDELJAK' };
+        }
+        return { key: dayKeys[day + 1], label: 'SUTRA' };
+      }
+
+      // Tokom dana (do 17:00h) -> današnji dan
+      return { key: dayKeys[day], label: 'DANAS' };
     }
 
     let currentShift = getAutoShift();
@@ -182,10 +193,9 @@
         
         if (isHighlighted) {
           th.className = "p-4 border-l border-cyan-500/40 bg-cyan-500/20 text-cyan-300 transition-colors";
-          const badge = activeDay.isToday ? "DANAS" : "SLEDEĆI";
           th.innerHTML = `<div class="flex items-center justify-between gap-2">
             <span>${baseName}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-extrabold tracking-normal">${badge}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-extrabold tracking-normal">${activeDay.label}</span>
           </div>`;
         } else {
           th.className = "p-4 border-l border-slate-800 text-slate-400 transition-colors";
@@ -240,7 +250,7 @@
         if (nightIndicator) nightIndicator.innerText = "";
       }
 
-      // Osveži highlight dana u slučaju prelaska preko ponoći
+      // Osveži highlight dana u slučaju prelaska preko 17:00h ili ponoći
       renderTable();
     }
     
