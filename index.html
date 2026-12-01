@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Raspored II/4">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
 
   <!-- Tailwind CSS -->
@@ -37,7 +37,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Default podaci sa slike sa tačnim satnicama
+    // Default podaci sa tačnim satnicama
     const defaultData = {
       prepodne: [
         { time: "08:00 - 08:45", pon: "Srpski jezik", uto: "Matematika", sre: "Srpski jezik", cet: "Matematika", pet: "Srpski jezik" },
@@ -80,6 +80,20 @@
 
       // Parna nedelja razlike -> prepodne, neparna -> poslepodne
       return (Math.abs(diffWeeks) % 2 === 0) ? 'prepodne' : 'poslepodne';
+    }
+
+    // Određuje koji je jedan radni dan trenutno "po redu"
+    function getActiveWorkday() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Ned, 1 = Pon, ..., 5 = Pet, 6 = Sub
+      const dayKeys = { 1: 'pon', 2: 'uto', 3: 'sre', 4: 'cet', 5: 'pet' };
+
+      // Vikend (Subota = 6, Nedelja = 0) -> sledeći radni dan po redu je Ponedeljak
+      if (day === 0 || day === 6) {
+        return { key: 'pon', isToday: false };
+      }
+
+      return { key: dayKeys[day], isToday: true };
     }
 
     let currentShift = getAutoShift();
@@ -159,6 +173,25 @@
       const tbody = document.getElementById('tableBody');
       const data = scheduleData[currentShift] || [];
       const days = ['pon', 'uto', 'sre', 'cet', 'pet'];
+      const activeDay = getActiveWorkday();
+
+      // Ažuriraj zaglavlje kolona tako da samo aktivni dan po redu bude istaknut
+      document.querySelectorAll('thead th[data-day]').forEach(th => {
+        const isHighlighted = th.dataset.day === activeDay.key;
+        const baseName = th.dataset.label;
+        
+        if (isHighlighted) {
+          th.className = "p-4 border-l border-cyan-500/40 bg-cyan-500/20 text-cyan-300 transition-colors";
+          const badge = activeDay.isToday ? "DANAS" : "SLEDEĆI";
+          th.innerHTML = `<div class="flex items-center justify-between gap-2">
+            <span>${baseName}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-extrabold tracking-normal">${badge}</span>
+          </div>`;
+        } else {
+          th.className = "p-4 border-l border-slate-800 text-slate-400 transition-colors";
+          th.innerText = baseName;
+        }
+      });
       
       tbody.innerHTML = '';
       data.forEach((row, rowIndex) => {
@@ -170,7 +203,11 @@
 
         days.forEach(day => {
           const td = document.createElement('td');
-          td.className = "p-3 text-sm text-slate-200 border-l border-slate-700/30";
+          const isHighlighted = day === activeDay.key;
+
+          td.className = isHighlighted
+            ? "p-3 text-sm font-semibold text-cyan-100 bg-cyan-500/15 border-l border-cyan-500/40 shadow-[inset_0_0_12px_rgba(6,182,212,0.08)] transition-colors"
+            : "p-3 text-sm text-slate-300 border-l border-slate-700/30 transition-colors";
           
           if (isAdmin) {
             td.innerHTML = `<input type="text" value="${row[day] || ''}" 
@@ -187,7 +224,7 @@
       updateShiftButtons();
     }
 
-    // Automatska provera vremena za noćni režim u 21:00h
+    // Automatska provera vremena za noćni režim u 21:00h + osvežavanje aktivnog dana
     function checkEveningTask() {
       const now = new Date();
       const hours = now.getHours();
@@ -202,6 +239,9 @@
         bodyTag.style.background = "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)";
         if (nightIndicator) nightIndicator.innerText = "";
       }
+
+      // Osveži highlight dana u slučaju prelaska preko ponoći
+      renderTable();
     }
     
     // Proveri odmah pri učitavanju i pokreni proveru na svakih 60 sekundi
@@ -274,11 +314,11 @@
         <thead>
           <tr class="border-b border-slate-800 bg-slate-900/80 text-xs font-bold uppercase tracking-wider text-slate-400">
             <th class="p-4">Време / Час</th>
-            <th class="p-4 border-l border-slate-800">Ponedeljak</th>
-            <th class="p-4 border-l border-slate-800">Utorak</th>
-            <th class="p-4 border-l border-slate-800">Sreda</th>
-            <th class="p-4 border-l border-slate-800">Četvrtak</th>
-            <th class="p-4 border-l border-slate-800">Petak</th>
+            <th class="p-4 border-l border-slate-800" data-day="pon" data-label="Ponedeljak">Ponedeljak</th>
+            <th class="p-4 border-l border-slate-800" data-day="uto" data-label="Utorak">Utorak</th>
+            <th class="p-4 border-l border-slate-800" data-day="sre" data-label="Sreda">Sreda</th>
+            <th class="p-4 border-l border-slate-800" data-day="cet" data-label="Četvrtak">Četvrtak</th>
+            <th class="p-4 border-l border-slate-800" data-day="pet" data-label="Petak">Petak</th>
           </tr>
         </thead>
         <tbody id="tableBody">
