@@ -141,7 +141,7 @@
       const pin = document.getElementById('adminPin').value;
       if (pin === '1986') { // Podrazumevani PIN: 1986
         isAdmin = true;
-        document.getElementById('adminStatus').innerText = "Admin režim aktivan (Klikni na polje za izmenu)";
+        document.getElementById('adminStatus').innerText = "Админ Режим Активан";
         document.getElementById('adminStatus').className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium";
         closeAdminModal();
         renderTable();
@@ -244,7 +244,7 @@
       // Ako je između 21:00h i 06:00h ujutru -> prebaci u noćnu temu
       if (hours >= 21 || hours < 6) {
         bodyTag.style.background = "linear-gradient(135deg, #020617 0%, #090d16 50%, #020617 100%)";
-        if (nightIndicator) nightIndicator.innerText = "🌙 Noćni režim";
+        if (nightIndicator) nightIndicator.innerText = "🌙 Ноћни режим";
       } else {
         bodyTag.style.background = "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)";
         if (nightIndicator) nightIndicator.innerText = "";
@@ -298,7 +298,7 @@
 
       <div class="flex items-center gap-3">
         <span id="adminStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-          Korisnički pregled
+          Корисник 
         </span>
         <button onclick="window.openAdminModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition-all">
           🔑 Admin Login
@@ -310,10 +310,10 @@
     <div class="flex justify-between items-center mb-6 bg-slate-900/60 p-1.5 rounded-2xl border border-slate-800 backdrop-blur-md">
       <div class="flex gap-1">
         <button id="btnPrepodne" onclick="window.switchShift('prepodne')" class="px-5 py-2 rounded-xl text-sm font-semibold bg-cyan-500 text-slate-900 shadow-lg shadow-cyan-500/30 transition-all">
-          ☀️ Pre podne
+          ☀️ ПРЕ ПОДНЕ
         </button>
         <button id="btnPoslepodne" onclick="window.switchShift('poslepodne')" class="px-5 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition-all">
-          🌙 Posle podne
+          🌙 ПОСЛЕ ПОДНЕ
         </button>
       </div>
     </div>
